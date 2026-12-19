@@ -1,9 +1,8 @@
 const { test, expect } = require('@playwright/test');
-const { HomePage } = require('../pages/HomePage');
 
-test('renders a heading', async ({ page }) => {
-  const homePage = new HomePage(page);
-  await homePage.openSamplePage();
+test('renders the VRKnews homepage', async ({ page }) => {
+  await page.goto('/');
 
-  await expect(await homePage.getHeading('Hello, Playwright!')).toBeVisible();
+  await expect(page).toHaveTitle(/VRKnews.*Latest News/);
+  await expect(page.locator('header .logo')).toHaveText('VRKnews');
 });
