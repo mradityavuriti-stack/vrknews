@@ -18,7 +18,7 @@ module.exports = defineConfig({
       name: 'chromium',
       use: {
         baseURL: 'https://vrknews.netlify.app/',
-        headless: false,
+        headless: Boolean(process.env.CI),
         viewport: null,
         launchOptions: {
           args: ['--start-maximized'],
