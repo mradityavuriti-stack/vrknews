@@ -14,18 +14,31 @@ module.exports = defineConfig({
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ],
   use: {
+    baseURL: 'https://vrknews.netlify.app/',
+    headless: Boolean(process.env.CI),
+    viewport: null,
     trace: 'on-first-retry',
   },
   projects: [
     {
       name: 'chromium',
       use: {
-        baseURL: 'https://vrknews.netlify.app/',
-        headless: Boolean(process.env.CI),
-        viewport: null,
+        browserName: 'chromium',
         launchOptions: {
           args: ['--start-maximized'],
         },
+      },
+    },
+    {
+      name: 'firefox',
+      use: {
+        browserName: 'firefox',
+      },
+    },
+    {
+      name: 'webkit',
+      use: {
+        browserName: 'webkit',
       },
     },
   ],
