@@ -1,0 +1,15 @@
+{
+  "name": "vrknews",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end tests with Playwright and JavaScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "dotenv": "^18.0.10"
+  }
+}
