@@ -30,8 +30,41 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      - name: Validate isolated admin test configuration
+        env:
+          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL }}
+          VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
+          VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
+          VRKNEWS_NEWS_IMAGE_PATH: fixtures/news-test.svg
+        run: |
+          node -e '
+            const target = process.env.VRKNEWS_TEST_BASE_URL;
+            if (!target) {
+              console.error("Set the VRKNEWS_TEST_BASE_URL Actions variable or secret.");
+              process.exit(1);
+            }
+            if (new URL(target).origin === "https://vrknews.netlify.app") {
+              console.error("Admin mutation tests must use an isolated non-production deployment.");
+              process.exit(1);
+            }
+            if (!process.env.VRKNEWS_ADMIN_EMAIL || !process.env.VRKNEWS_ADMIN_PASSWORD) {
+              console.error("Set the VRKNEWS_ADMIN_EMAIL and VRKNEWS_ADMIN_PASSWORD Actions secrets.");
+              process.exit(1);
+            }
+            if (!require("node:fs").existsSync(process.env.VRKNEWS_NEWS_IMAGE_PATH)) {
+              console.error("The admin image test fixture is missing.");
+              process.exit(1);
+            }
+          '
+
       - name: Run Playwright tests
-        run: npx playwright test --project=chromium
+        env:
+          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL }}
+          VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
+          VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
+          VRKNEWS_ADMIN_TEST_MUTATIONS: '1'
+          VRKNEWS_NEWS_IMAGE_PATH: fixtures/news-test.svg
+        run: npx playwright test tests --project=chromium --workers=1
 
       - name: Upload Playwright artifacts
         if: ${{ always() }}
