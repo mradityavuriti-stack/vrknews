@@ -2,9 +2,9 @@
 
 ## Application Overview
 
-Comprehensive Playwright scenarios for the authenticated admin dashboard at https://vrknews.netlify.app/admin.html. Current code locators come from pages/UploadNews.js and pages/LoginPage.js; live authenticated UI confirmed upload/edit forms, eight category options, published-story rows with ownership-specific Edit/Delete controls, Notifications, Mark all read, and Log out. The browser inspection did not submit/publish, save edits, delete stories, or change notification state. Scenarios that assert validation, confirmations, and post-action outcomes are proposed behaviors to verify in isolated test data; use unique test records and clean up to avoid altering production news.
+Comprehensive Playwright scenarios for the authenticated admin dashboard at https://vrknews.netlify.app/admin.html. Current code locators come from pages/UploadNews.js and pages/LoginPage.js; live authenticated UI confirmed upload/edit forms, eight category options, published-story rows with ownership-specific Edit/Delete controls, Notifications, Mark all read, and Log out. The browser inspection did not submit/publish, save edits, delete stories, or change notification state. Mutation scenarios use unique test records and attempt cleanup; production use requires the test-specific opt-ins below and can leave or alter live content if an operation or cleanup fails.
 
-Generated mutation tests require `VRKNEWS_TEST_BASE_URL` to point to a non-production deployment and `VRKNEWS_ADMIN_TEST_MUTATIONS=1`; image upload also requires `VRKNEWS_NEWS_IMAGE_PATH`. Admin credentials must be valid for the selected test deployment.
+Generated mutation tests require `VRKNEWS_ADMIN_TEST_MUTATIONS=1` and valid admin credentials. Story-management cases may target production only with `VRKNEWS_ALLOW_PRODUCTION_STORY_MANAGEMENT=1`; they create temporary stories, edit them, and delete them, and cleanup may leave data behind if an operation fails. The news-publishing cases may target production only with `VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS=1`; publishing cases create temporary stories and attempt cleanup. The notification test may target production only with `VRKNEWS_ALLOW_PRODUCTION_NOTIFICATION_MUTATIONS=1` and permanently marks all unread admin notifications read. Image upload also requires `VRKNEWS_NEWS_IMAGE_PATH`.
 
 ## Current Locator Inventory
 

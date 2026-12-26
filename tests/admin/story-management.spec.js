@@ -5,13 +5,13 @@ const {
   loginAsAdmin,
   publishStory,
   removeStory,
-  requireIsolatedMutationTarget,
+  requireStoryManagementTarget,
   storyRow,
 } = require('./admin-test-helpers');
 
 test.describe('Story management', () => {
   test('Edit an owned story and save changes', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireStoryManagementTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('edit-save');
     const editedHeadline = `${news.headline} updated`;
@@ -42,7 +42,7 @@ test.describe('Story management', () => {
   });
 
   test('Cancel editing without changing a story', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireStoryManagementTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('edit-cancel');
 
@@ -61,7 +61,7 @@ test.describe('Story management', () => {
   });
 
   test('Prevent saving edits with required fields missing', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireStoryManagementTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('edit-required');
     const validationMessage = page.getByText('Headline and full story are required.', { exact: true });
@@ -82,7 +82,7 @@ test.describe('Story management', () => {
   });
 
   test('Delete an owned story and verify list removal', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireStoryManagementTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('delete-confirm');
 
@@ -104,7 +104,7 @@ test.describe('Story management', () => {
   });
 
   test('Cancel a story deletion', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireStoryManagementTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('delete-cancel');
 

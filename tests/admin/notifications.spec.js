@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
-const { loginAsAdmin, requireIsolatedMutationTarget } = require('./admin-test-helpers');
+const { loginAsAdmin, requireNotificationMutationTarget } = require('./admin-test-helpers');
 
 test('View notifications and mark them read', async ({ page }) => {
-  requireIsolatedMutationTarget();
+  requireNotificationMutationTarget();
   await loginAsAdmin(page);
 
   const notificationsButton = page.getByRole('button', { name: 'Notifications' });
