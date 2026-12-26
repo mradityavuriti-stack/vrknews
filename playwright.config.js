@@ -14,7 +14,7 @@ module.exports = defineConfig({
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ],
   use: {
-    baseURL: 'https://vrknews.netlify.app/',
+    baseURL: process.env.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/',
     headless: Boolean(process.env.CI),
     viewport: null,
     trace: 'on-first-retry',
