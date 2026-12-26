@@ -28,9 +28,8 @@ test('Upload latest news as admin', async ({ page }) => {
     imagePath,
   };
 
-  await uploadNewsPage.open();
-  await expect(loginPage.emailInput).toBeVisible();
-  await expect(loginPage.adminLoginButton).toBeVisible();
+  await loginPage.openLoginPage();
+  await loginPage.selectAdminLogin();
   await loginPage.adminLogin(adminEmail, adminPassword);
 
   await expect(uploadNewsPage.uploadHeading).toBeVisible();
