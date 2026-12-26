@@ -32,7 +32,7 @@ jobs:
 
       - name: Validate admin test configuration
         env:
-          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
+          VRKNEWS_TEST_BASE_URL: ${{ secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
           VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
           VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
           VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS: '1'
@@ -43,7 +43,7 @@ jobs:
           node -e '
             const target = process.env.VRKNEWS_TEST_BASE_URL;
             if (!target) {
-              console.error("Set the VRKNEWS_TEST_BASE_URL Actions variable or secret.");
+              console.error("Set the VRKNEWS_TEST_BASE_URL Actions secret.");
               process.exit(1);
             }
             if (new URL(target).origin === "https://vrknews.netlify.app" &&
@@ -65,7 +65,7 @@ jobs:
 
       - name: Run Playwright tests
         env:
-          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
+          VRKNEWS_TEST_BASE_URL: ${{ secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
           VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
           VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
           VRKNEWS_ADMIN_TEST_MUTATIONS: '1'
