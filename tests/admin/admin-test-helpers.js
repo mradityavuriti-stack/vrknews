@@ -25,17 +25,42 @@ async function loginAsAdmin(page) {
   return uploadPage;
 }
 
-function requireIsolatedMutationTarget() {
+function requireMutationTarget({
+  allowProductionNews = false,
+  allowProductionNotifications = false,
+  allowProductionStoryManagement = false,
+} = {}) {
   const target = process.env.VRKNEWS_TEST_BASE_URL;
-  test.skip(!target, 'Set VRKNEWS_TEST_BASE_URL to an isolated test deployment before running admin mutations.');
+  test.skip(!target, 'Set VRKNEWS_TEST_BASE_URL before running admin mutation tests.');
   test.skip(
     process.env.VRKNEWS_ADMIN_TEST_MUTATIONS !== '1',
-    'Set VRKNEWS_ADMIN_TEST_MUTATIONS=1 to opt in to isolated admin mutation tests.',
+    'Set VRKNEWS_ADMIN_TEST_MUTATIONS=1 to opt in to admin mutation tests.',
   );
+  const isProduction = new URL(target).origin === PRODUCTION_ORIGIN;
+  const productionOptIn =
+    (allowProductionNews && process.env.VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS === '1') ||
+    (allowProductionNotifications && process.env.VRKNEWS_ALLOW_PRODUCTION_NOTIFICATION_MUTATIONS === '1') ||
+    (allowProductionStoryManagement && process.env.VRKNEWS_ALLOW_PRODUCTION_STORY_MANAGEMENT === '1');
   test.skip(
-    new URL(target).origin === PRODUCTION_ORIGIN,
-    'Admin mutation tests are disabled against the production VRKnews site.',
+    isProduction && !productionOptIn,
+    'Production admin mutations require an explicit test-specific opt-in.',
   );
+}
+
+function requireIsolatedMutationTarget() {
+  requireMutationTarget();
+}
+
+function requireNewsPublishingTarget() {
+  requireMutationTarget({ allowProductionNews: true });
+}
+
+function requireNotificationMutationTarget() {
+  requireMutationTarget({ allowProductionNotifications: true });
+}
+
+function requireStoryManagementTarget() {
+  requireMutationTarget({ allowProductionStoryManagement: true });
 }
 
 function createStoryData(prefix) {
@@ -50,7 +75,9 @@ function createStoryData(prefix) {
 }
 
 function storyRow(uploadPage, headline) {
-  return uploadPage.publishedStoriesPanel.locator('.item').filter({ hasText: headline });
+  return uploadPage.publishedStoriesPanel
+    .locator('.item')
+    .filter({ has: uploadPage.page.getByText(headline, { exact: true }) });
 }
 
 async function publishStory(uploadPage, news) {
@@ -100,5 +127,8 @@ module.exports = {
   publishStory,
   removeStory,
   requireIsolatedMutationTarget,
+  requireNewsPublishingTarget,
+  requireNotificationMutationTarget,
+  requireStoryManagementTarget,
   storyRow,
 };

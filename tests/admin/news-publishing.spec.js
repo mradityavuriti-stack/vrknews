@@ -6,13 +6,13 @@ const {
   loginAsAdmin,
   publishStory,
   removeStory,
-  requireIsolatedMutationTarget,
+  requireNewsPublishingTarget,
   storyRow,
 } = require('./admin-test-helpers');
 
 test.describe('News publishing', () => {
   test('Publish a story with required details and no image', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireNewsPublishingTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('no-image');
 
@@ -26,7 +26,7 @@ test.describe('News publishing', () => {
   });
 
   test('Publish a story with all metadata and an image', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireNewsPublishingTarget();
     const imagePath = imagePathOrSkip();
     const uploadPage = await loginAsAdmin(page);
     const news = { ...createStoryData('with-image'), imagePath };
@@ -49,7 +49,7 @@ test.describe('News publishing', () => {
   });
 
   test('Block publishing when required content is missing', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireNewsPublishingTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('missing-required');
     const validationMessage = page.getByText('Headline and full story are required.', { exact: true });
@@ -88,7 +88,7 @@ test.describe('News publishing', () => {
   });
 
   test('Reject an invalid image file', async ({ page }) => {
-    requireIsolatedMutationTarget();
+    requireNewsPublishingTarget();
     const uploadPage = await loginAsAdmin(page);
     const news = createStoryData('invalid-image');
 

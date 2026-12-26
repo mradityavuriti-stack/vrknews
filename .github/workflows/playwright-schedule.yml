@@ -30,11 +30,14 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Validate isolated admin test configuration
+      - name: Validate admin test configuration
         env:
-          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL }}
+          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
           VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
           VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
+          VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS: '1'
+          VRKNEWS_ALLOW_PRODUCTION_NOTIFICATION_MUTATIONS: '1'
+          VRKNEWS_ALLOW_PRODUCTION_STORY_MANAGEMENT: '1'
           VRKNEWS_NEWS_IMAGE_PATH: fixtures/news-test.svg
         run: |
           node -e '
@@ -43,8 +46,11 @@ jobs:
               console.error("Set the VRKNEWS_TEST_BASE_URL Actions variable or secret.");
               process.exit(1);
             }
-            if (new URL(target).origin === "https://vrknews.netlify.app") {
-              console.error("Admin mutation tests must use an isolated non-production deployment.");
+            if (new URL(target).origin === "https://vrknews.netlify.app" &&
+                process.env.VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS !== "1" &&
+                process.env.VRKNEWS_ALLOW_PRODUCTION_NOTIFICATION_MUTATIONS !== "1" &&
+                process.env.VRKNEWS_ALLOW_PRODUCTION_STORY_MANAGEMENT !== "1") {
+              console.error("Production admin tests require explicit opt-in.");
               process.exit(1);
             }
             if (!process.env.VRKNEWS_ADMIN_EMAIL || !process.env.VRKNEWS_ADMIN_PASSWORD) {
@@ -59,10 +65,13 @@ jobs:
 
       - name: Run Playwright tests
         env:
-          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL }}
+          VRKNEWS_TEST_BASE_URL: ${{ vars.VRKNEWS_TEST_BASE_URL || secrets.VRKNEWS_TEST_BASE_URL || 'https://vrknews.netlify.app/' }}
           VRKNEWS_ADMIN_EMAIL: ${{ secrets.VRKNEWS_ADMIN_EMAIL }}
           VRKNEWS_ADMIN_PASSWORD: ${{ secrets.VRKNEWS_ADMIN_PASSWORD }}
           VRKNEWS_ADMIN_TEST_MUTATIONS: '1'
+          VRKNEWS_ALLOW_PRODUCTION_NEWS_TESTS: '1'
+          VRKNEWS_ALLOW_PRODUCTION_NOTIFICATION_MUTATIONS: '1'
+          VRKNEWS_ALLOW_PRODUCTION_STORY_MANAGEMENT: '1'
           VRKNEWS_NEWS_IMAGE_PATH: fixtures/news-test.svg
         run: npx playwright test tests --project=chromium --workers=1
 
